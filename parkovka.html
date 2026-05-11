@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NevaPark">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NevaPark</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#dce7ee;color:#142536}
+button,input{font-family:inherit}
+.app{width:100vw;height:100vh;height:100dvh;background:linear-gradient(180deg,#e8f0f4 0%,#f4f7f9 48%,#d9e5ec 100%);position:relative;overflow:hidden}
+.launch{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(22px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 20%,#eef5f8,#dbe7ee 55%,#cedce4)}
+.launch-logo{margin-top:10vh;display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.logo-icon{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#809aaa,#4d6d80);display:grid;place-items:center;color:white;font-weight:800;font-size:15px;box-shadow:0 10px 24px rgba(45,70,86,.18)}
+.motor{margin-bottom:13vh;width:190px;height:190px;border:0;border-radius:50%;background:linear-gradient(145deg,#618093,#3f5e70);color:white;font-size:31px;font-weight:850;box-shadow:0 22px 42px rgba(47,73,88,.28)}
+.launch-note{font-size:13px;line-height:1.35;color:#71828c;text-align:center;max-width:360px}
+
+.screen{display:none;width:100%;height:100%;padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));overflow:hidden}
+.screen.active{display:flex;flex-direction:column}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;color:#203040}
+.city{font-size:13px;color:#687c87;background:rgba(255,255,255,.46);padding:8px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.7)}
+.title{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.8px;margin:0 0 10px;flex-shrink:0}
+.subtitle{font-size:15px;color:#637581;line-height:1.35;margin-bottom:14px;flex-shrink:0}
+.search-wrap{position:relative;margin-bottom:8px;flex-shrink:0}
+.fake-input{width:100%;min-height:56px;border-radius:18px;background:rgba(255,255,255,.82);border:1.5px solid rgba(136,161,176,.45);box-shadow:0 8px 24px rgba(42,70,86,.08);padding:15px 46px 15px 16px;font-size:17px;color:#142536;display:flex;align-items:center}
+.fake-input.empty{color:#8798a3}
+.cursor{display:inline-block;width:2px;height:24px;background:#5878ff;margin-left:2px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+.clear{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:50%;background:#d7e0e7;color:#607380;font-size:20px;display:none}
+.results-info{display:none;font-size:13px;color:#758893;margin:2px 0 8px;flex-shrink:0}
+.hint{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#71848f;padding-bottom:20px}
+.hint-icon{width:76px;height:76px;border-radius:26px;background:rgba(255,255,255,.44);display:grid;place-items:center;font-size:34px;margin-bottom:16px}
+.hint h3{font-size:19px;color:#455966;margin-bottom:8px}
+.hint p{font-size:15px;line-height:1.4;max-width:280px}
+.list{display:none;min-height:0;flex:1;overflow:auto;padding-bottom:8px;scrollbar-width:none}
+.list::-webkit-scrollbar{display:none}
+.card{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.75);border-radius:22px;padding:15px;margin-bottom:10px;box-shadow:0 8px 24px rgba(45,69,84,.075)}
+.address{font-size:16px;font-weight:700;color:#1c2d3a;margin-bottom:7px}
+.zone{font-size:13px;color:#687c87;display:flex;justify-content:space-between}
+.pill{display:inline-flex;background:rgba(93,122,139,.1);color:#526a78;border-radius:99px;padding:7px 10px;font-size:13px;margin-top:10px}
+.back{border:0;background:rgba(255,255,255,.52);color:#415665;border-radius:14px;width:42px;height:38px;font-size:24px}
+.pay-card{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.82);border-radius:28px;padding:18px;box-shadow:0 14px 34px rgba(45,69,84,.09);display:flex;flex-direction:column;flex:1;min-height:0}
+.pay-address{font-size:20px;line-height:1.18;font-weight:800;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;gap:18px;border-top:1px solid rgba(95,117,130,.14);padding:13px 0;font-size:16px;color:#566c78}
+.row b{color:#1d2e3a;text-align:right}
+.segment{display:flex;background:rgba(98,124,139,.1);border-radius:18px;padding:4px;margin:14px 0}
+.segment button{flex:1;border:0;background:transparent;border-radius:14px;height:40px;font-size:14px;color:#607580}
+.segment button.selected{background:rgba(255,255,255,.82);color:#1d2e3a;font-weight:700;box-shadow:0 5px 14px rgba(40,62,74,.08)}
+.price{font-size:40px;font-weight:850;letter-spacing:-1.3px;margin:10px 0 3px}
+.note{font-size:13px;color:#71848f;margin-bottom:14px}
+.btn{border:0;width:100%;height:56px;border-radius:20px;background:#587789;color:white;font-size:17px;font-weight:750;box-shadow:0 12px 24px rgba(62,90,107,.22);flex-shrink:0}
+.btn.secondary{background:rgba(255,255,255,.62);color:#486171;box-shadow:none;margin-top:10px;border:1px solid rgba(255,255,255,.78)}
+.pay-card .btn:first-of-type{margin-top:auto}
+.success{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 8px 18px}
+.check{width:92px;height:92px;border-radius:50%;background:linear-gradient(145deg,#6f9c83,#4c8067);display:grid;place-items:center;color:white;font-size:48px;margin-bottom:22px;box-shadow:0 16px 34px rgba(59,112,85,.22)}
+.success h1{font-size:30px;line-height:1.1;letter-spacing:-.8px;margin-bottom:10px}
+.success p{font-size:16px;color:#647680;margin-bottom:6px}
+.receipt{width:100%;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:24px;padding:16px;margin-top:20px;text-align:left}
+.receipt-row{display:flex;justify-content:space-between;gap:14px;font-size:14px;color:#667985;padding:8px 0;border-bottom:1px solid rgba(102,121,133,.12)}
+.receipt-row:last-child{border-bottom:0}
+.receipt-row b{color:#1b2c39;text-align:right}
+
+/* CUSTOM FICTIONAL KEYBOARD */
+.keyboard{position:absolute;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,#1b2a3b,#101b29);padding:12px 10px max(12px,env(safe-area-inset-bottom));box-shadow:0 -18px 36px rgba(25,38,52,.22);transform:translateY(105%);transition:transform .22s ease;border-top:1px solid rgba(255,255,255,.08)}
+.keyboard.show{transform:translateY(0)}
+.suggest{display:flex;gap:8px;margin-bottom:10px}
+.suggest span{flex:1;text-align:center;color:#111f2f;background:rgba(255,255,255,.78);border-radius:12px;padding:9px 6px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krow{display:flex;gap:7px;margin-bottom:8px;justify-content:center}
+.key{border:0;border-radius:10px;min-width:0;height:48px;background:linear-gradient(180deg,#788696,#606e80);box-shadow:0 3px 0 rgba(0,0,0,.32);color:white;font-size:25px;font-weight:700;flex:1}
+.key.small{flex:.78;font-size:18px;background:linear-gradient(180deg,#9be2d6,#76cabb);color:#173a3d}
+.key.action{flex:1.25;font-size:17px;background:linear-gradient(180deg,#8f9be6,#6f7fce);color:#111a38}
+.key.delete{background:linear-gradient(180deg,#f0a9aa,#dd8588);color:#2e1116}
+.key.space{flex:4.2;font-size:20px;background:linear-gradient(180deg,#8a96a7,#707c8d)}
+.key.wide{flex:1.35}
+.key.active{background:linear-gradient(180deg,#aff1e5,#7bd1c2);color:#173a3d}
+body.keyboard-open #screen1{padding-bottom:292px}
+body.keyboard-open .hint{display:none}
+body.keyboard-open .list{display:block}
+@media(max-height:740px){
+  .keyboard{padding-top:8px}
+  .key{height:42px;font-size:22px}
+  .suggest{margin-bottom:7px}
+  body.keyboard-open #screen1{padding-bottom:252px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="launch" id="launch">
+    <div class="launch-logo"><div class="logo-icon">NP</div><div>NevaPark</div></div>
+    <button class="motor" onclick="startApp()">МОТОР!</button>
+    <div class="launch-note">Нажмите «МОТОР!» перед съемкой. Возврат — 3 касания по экрану.</div>
+  </div>
+
+  <section id="screen1" class="screen active">
+    <div class="header"><div class="logo"><div class="logo-icon">NP</div><div>NevaPark</div></div><div class="city">Санкт‑Петербург</div></div>
+    <div class="title">Выберите парковку</div>
+    <div class="subtitle">Введите улицу и номер дома — система покажет доступные парковочные зоны.</div>
+    <div class="search-wrap">
+      <div id="fakeInput" class="fake-input empty" onclick="focusFakeInput()">Например: Невский, 28</div>
+      <button id="clearBtn" class="clear" onclick="clearSearch()">×</button>
+    </div>
+    <div id="resultsInfo" class="results-info"></div>
+    <div id="emptyHint" class="hint"><div class="hint-icon">⌕</div><h3>Поиск по адресу</h3><p>Нажмите на поле и введите адрес с экранной клавиатуры.</p></div>
+    <div id="addressList" class="list"></div>
+  </section>
+
+  <section id="screen2" class="screen">
+    <div class="header"><button class="back" onclick="showScreen(1)">‹</button><div class="logo"><div class="logo-icon">NP</div><div>NevaPark</div></div><div style="width:42px"></div></div>
+    <div class="title">Оплата парковки</div>
+    <div class="pay-card">
+      <div id="payAddress" class="pay-address"></div>
+      <div class="row"><span>Парковочная зона</span><b id="payZone"></b></div>
+      <div class="row"><span>Время парковки</span><b id="payTime">1 час</b></div>
+      <div class="row"><span>Способ оплаты</span><b>Карта</b></div>
+      <div class="segment"><button class="selected" onclick="setHours(1,this)">1 час</button><button onclick="setHours(2,this)">2 часа</button><button onclick="setHours(3,this)">3 часа</button></div>
+      <div id="payPrice" class="price"></div>
+      <div class="note">Сумма рассчитана по выбранному времени парковки</div>
+      <button class="btn" onclick="payParking()">Оплатить</button>
+      <button class="btn secondary" onclick="showScreen(1)">Изменить адрес</button>
+    </div>
+  </section>
+
+  <section id="screen3" class="screen">
+    <div class="success">
+      <div class="check">✓</div><h1>Парковка оплачена</h1><p>Парковочная сессия активна</p><p id="successTime"></p>
+      <div class="receipt">
+        <div class="receipt-row"><span>Адрес</span><b id="successAddress"></b></div>
+        <div class="receipt-row"><span>Зона</span><b id="successZone"></b></div>
+        <div class="receipt-row"><span>Период</span><b id="successPeriod"></b></div>
+        <div class="receipt-row"><span>Сумма</span><b id="successPrice"></b></div>
+      </div>
+    </div>
+    <button class="btn" onclick="resetApp()">Готово</button>
+  </section>
+
+  <div id="keyboard" class="keyboard">
+    <div class="suggest"><span onclick="insertSuggestion('Невский проспект')">Невский проспект</span><span onclick="insertSuggestion('улица')">улица</span><span onclick="insertSuggestion('проспект')">проспект</span></div>
+    <div id="keys"></div>
+  </div>
+</div>
+
+<script>
+const PARKING_DATA = [{"address": "Гороховая улица, 12", "zone": "1112", "price": 150}, {"address": "Казанская улица, 5", "zone": "1117", "price": 200}, {"address": "Рубинштейна улица, 18", "zone": "1124", "price": 220}, {"address": "Невский проспект, 55", "zone": "1104", "price": 200}, {"address": "Невский проспект, 48", "zone": "1100", "price": 320}, {"address": "Невский проспект, 28", "zone": "1103", "price": 200}, {"address": "Невский проспект, 7", "zone": "1100", "price": 200}, {"address": "Невский проспект, 62", "zone": "1100", "price": 200}, {"address": "Невский проспект, 18", "zone": "1100", "price": 120}, {"address": "Невский проспект, 21", "zone": "1100", "price": 280}, {"address": "Литейный проспект, 24", "zone": "1101", "price": 120}, {"address": "Литейный проспект, 48", "zone": "1101", "price": 200}, {"address": "Литейный проспект, 36", "zone": "1101", "price": 180}, {"address": "Литейный проспект, 62", "zone": "1101", "price": 220}, {"address": "Владимирский проспект, 31", "zone": "1102", "price": 150}, {"address": "Владимирский проспект, 21", "zone": "1102", "price": 320}, {"address": "Владимирский проспект, 88", "zone": "1102", "price": 200}, {"address": "Владимирский проспект, 9", "zone": "1102", "price": 150}, {"address": "Загородный проспект, 1", "zone": "1103", "price": 100}, {"address": "Загородный проспект, 5", "zone": "1103", "price": 120}, {"address": "Загородный проспект, 7", "zone": "1103", "price": 200}, {"address": "Загородный проспект, 28", "zone": "1103", "price": 180}, {"address": "Московский проспект, 36", "zone": "1104", "price": 120}, {"address": "Московский проспект, 88", "zone": "1104", "price": 220}, {"address": "Московский проспект, 48", "zone": "1104", "price": 150}, {"address": "Московский проспект, 7", "zone": "1104", "price": 120}, {"address": "Суворовский проспект, 55", "zone": "1105", "price": 280}, {"address": "Суворовский проспект, 62", "zone": "1105", "price": 180}, {"address": "Суворовский проспект, 14", "zone": "1105", "price": 280}, {"address": "Суворовский проспект, 21", "zone": "1105", "price": 200}, {"address": "Каменноостровский проспект, 62", "zone": "1106", "price": 120}, {"address": "Каменноостровский проспект, 21", "zone": "1106", "price": 200}, {"address": "Каменноостровский проспект, 7", "zone": "1106", "price": 200}, {"address": "Каменноостровский проспект, 88", "zone": "1106", "price": 120}, {"address": "Большая Морская улица, 1", "zone": "1107", "price": 320}, {"address": "Большая Морская улица, 12", "zone": "1107", "price": 120}, {"address": "Большая Морская улица, 41", "zone": "1107", "price": 240}, {"address": "Большая Морская улица, 7", "zone": "1107", "price": 280}, {"address": "Малая Морская улица, 12", "zone": "1108", "price": 200}, {"address": "Малая Морская улица, 73", "zone": "1108", "price": 280}, {"address": "Малая Морская улица, 36", "zone": "1108", "price": 280}, {"address": "Малая Морская улица, 48", "zone": "1108", "price": 240}, {"address": "Рубинштейна улица, 41", "zone": "1109", "price": 240}, {"address": "Рубинштейна улица, 7", "zone": "1109", "price": 180}, {"address": "Рубинштейна улица, 21", "zone": "1109", "price": 280}, {"address": "Рубинштейна улица, 55", "zone": "1109", "price": 280}, {"address": "Казанская улица, 9", "zone": "1110", "price": 100}, {"address": "Казанская улица, 55", "zone": "1110", "price": 240}, {"address": "Казанская улица, 21", "zone": "1110", "price": 240}, {"address": "Гороховая улица, 1", "zone": "1111", "price": 200}, {"address": "Гороховая улица, 31", "zone": "1111", "price": 220}, {"address": "Гороховая улица, 73", "zone": "1111", "price": 200}, {"address": "Гороховая улица, 55", "zone": "1111", "price": 320}, {"address": "Кирочная улица, 14", "zone": "1112", "price": 120}, {"address": "Кирочная улица, 3", "zone": "1112", "price": 240}, {"address": "Кирочная улица, 55", "zone": "1112", "price": 120}, {"address": "Кирочная улица, 21", "zone": "1112", "price": 100}, {"address": "Жуковского улица, 14", "zone": "1113", "price": 320}, {"address": "Жуковского улица, 24", "zone": "1113", "price": 200}, {"address": "Жуковского улица, 1", "zone": "1113", "price": 320}, {"address": "Жуковского улица, 62", "zone": "1113", "price": 220}, {"address": "Маяковского улица, 21", "zone": "1114", "price": 180}, {"address": "Маяковского улица, 7", "zone": "1114", "price": 100}, {"address": "Маяковского улица, 3", "zone": "1114", "price": 180}, {"address": "Маяковского улица, 9", "zone": "1114", "price": 200}, {"address": "Некрасова улица, 62", "zone": "1115", "price": 180}, {"address": "Некрасова улица, 21", "zone": "1115", "price": 220}, {"address": "Некрасова улица, 12", "zone": "1115", "price": 200}, {"address": "Некрасова улица, 18", "zone": "1115", "price": 220}, {"address": "Чайковского улица, 3", "zone": "1116", "price": 220}, {"address": "Чайковского улица, 73", "zone": "1116", "price": 280}, {"address": "Чайковского улица, 12", "zone": "1116", "price": 240}, {"address": "Чайковского улица, 14", "zone": "1116", "price": 180}, {"address": "Фурштатская улица, 36", "zone": "1117", "price": 100}, {"address": "Фурштатская улица, 73", "zone": "1117", "price": 180}, {"address": "Фурштатская улица, 28", "zone": "1117", "price": 240}, {"address": "Фурштатская улица, 55", "zone": "1117", "price": 280}, {"address": "Шпалерная улица, 28", "zone": "1118", "price": 150}, {"address": "Шпалерная улица, 5", "zone": "1118", "price": 180}, {"address": "Шпалерная улица, 21", "zone": "1118", "price": 100}, {"address": "Шпалерная улица, 7", "zone": "1118", "price": 150}, {"address": "Миллионная улица, 14", "zone": "1119", "price": 150}, {"address": "Миллионная улица, 21", "zone": "1119", "price": 320}, {"address": "Миллионная улица, 55", "zone": "1119", "price": 240}, {"address": "Миллионная улица, 48", "zone": "1119", "price": 100}, {"address": "Итальянская улица, 7", "zone": "1120", "price": 240}, {"address": "Итальянская улица, 21", "zone": "1120", "price": 150}, {"address": "Итальянская улица, 31", "zone": "1120", "price": 280}, {"address": "Итальянская улица, 41", "zone": "1120", "price": 180}, {"address": "Караванная улица, 5", "zone": "1121", "price": 100}, {"address": "Караванная улица, 9", "zone": "1121", "price": 180}, {"address": "Караванная улица, 12", "zone": "1121", "price": 220}, {"address": "Караванная улица, 73", "zone": "1121", "price": 320}, {"address": "Набережная реки Мойки, 3", "zone": "1122", "price": 280}, {"address": "Набережная реки Мойки, 41", "zone": "1122", "price": 220}, {"address": "Набережная реки Мойки, 48", "zone": "1122", "price": 120}, {"address": "Набережная реки Мойки, 21", "zone": "1122", "price": 220}, {"address": "Набережная канала Грибоедова, 3", "zone": "1123", "price": 240}, {"address": "Набережная канала Грибоедова, 73", "zone": "1123", "price": 120}, {"address": "Набережная канала Грибоедова, 7", "zone": "1123", "price": 100}, {"address": "Набережная канала Грибоедова, 5", "zone": "1123", "price": 150}, {"address": "Набережная реки Фонтанки, 5", "zone": "1124", "price": 150}, {"address": "Набережная реки Фонтанки, 1", "zone": "1124", "price": 240}, {"address": "Набережная реки Фонтанки, 24", "zone": "1124", "price": 150}, {"address": "Набережная реки Фонтанки, 3", "zone": "1124", "price": 100}, {"address": "Большой проспект П.С., 48", "zone": "1125", "price": 200}, {"address": "Большой проспект П.С., 88", "zone": "1125", "price": 120}, {"address": "Большой проспект П.С., 55", "zone": "1125", "price": 200}, {"address": "Большой проспект П.С., 1", "zone": "1125", "price": 180}, {"address": "Малый проспект П.С., 24", "zone": "1126", "price": 100}, {"address": "Малый проспект П.С., 62", "zone": "1126", "price": 220}, {"address": "Малый проспект П.С., 1", "zone": "1126", "price": 120}, {"address": "Малый проспект П.С., 18", "zone": "1126", "price": 120}, {"address": "Большой проспект В.О., 36", "zone": "1127", "price": 220}, {"address": "Большой проспект В.О., 88", "zone": "1127", "price": 220}, {"address": "Большой проспект В.О., 48", "zone": "1127", "price": 100}, {"address": "Большой проспект В.О., 24", "zone": "1127", "price": 200}, {"address": "Средний проспект В.О., 9", "zone": "1128", "price": 320}, {"address": "Средний проспект В.О., 24", "zone": "1128", "price": 280}, {"address": "Средний проспект В.О., 73", "zone": "1128", "price": 100}, {"address": "Средний проспект В.О., 14", "zone": "1128", "price": 120}, {"address": "Лиговский проспект, 48", "zone": "1129", "price": 200}, {"address": "Лиговский проспект, 28", "zone": "1129", "price": 240}, {"address": "Лиговский проспект, 36", "zone": "1129", "price": 180}, {"address": "Лиговский проспект, 41", "zone": "1129", "price": 100}, {"address": "Садовая улица, 36", "zone": "1130", "price": 320}, {"address": "Садовая улица, 55", "zone": "1130", "price": 120}, {"address": "Садовая улица, 18", "zone": "1130", "price": 180}, {"address": "Садовая улица, 88", "zone": "1130", "price": 180}, {"address": "Восстания улица, 14", "zone": "1131", "price": 120}, {"address": "Восстания улица, 21", "zone": "1131", "price": 280}, {"address": "Восстания улица, 5", "zone": "1131", "price": 320}, {"address": "Восстания улица, 18", "zone": "1131", "price": 100}, {"address": "Марата улица, 1", "zone": "1132", "price": 280}, {"address": "Марата улица, 14", "zone": "1132", "price": 180}, {"address": "Марата улица, 24", "zone": "1132", "price": 120}, {"address": "Марата улица, 41", "zone": "1132", "price": 120}, {"address": "Достоевского улица, 12", "zone": "1133", "price": 240}, {"address": "Достоевского улица, 31", "zone": "1133", "price": 120}, {"address": "Достоевского улица, 48", "zone": "1133", "price": 220}, {"address": "Достоевского улица, 14", "zone": "1133", "price": 280}, {"address": "Правды улица, 14", "zone": "1134", "price": 320}, {"address": "Правды улица, 31", "zone": "1134", "price": 200}, {"address": "Правды улица, 28", "zone": "1134", "price": 100}, {"address": "Правды улица, 55", "zone": "1134", "price": 150}, {"address": "Пушкинская улица, 48", "zone": "1135", "price": 200}, {"address": "Пушкинская улица, 9", "zone": "1135", "price": 320}, {"address": "Пушкинская улица, 21", "zone": "1135", "price": 100}, {"address": "Пушкинская улица, 55", "zone": "1135", "price": 150}, {"address": "Гончарная улица, 3", "zone": "1136", "price": 280}, {"address": "Гончарная улица, 62", "zone": "1136", "price": 220}, {"address": "Гончарная улица, 1", "zone": "1136", "price": 200}, {"address": "Гончарная улица, 24", "zone": "1136", "price": 220}, {"address": "Полтавская улица, 12", "zone": "1137", "price": 320}, {"address": "Полтавская улица, 9", "zone": "1137", "price": 120}, {"address": "Полтавская улица, 1", "zone": "1137", "price": 150}, {"address": "Полтавская улица, 14", "zone": "1137", "price": 180}, {"address": "Галерная улица, 24", "zone": "1138", "price": 150}, {"address": "Галерная улица, 36", "zone": "1138", "price": 220}, {"address": "Галерная улица, 55", "zone": "1138", "price": 180}, {"address": "Галерная улица, 31", "zone": "1138", "price": 320}, {"address": "Декабристов улица, 31", "zone": "1139", "price": 120}, {"address": "Декабристов улица, 28", "zone": "1139", "price": 100}, {"address": "Декабристов улица, 62", "zone": "1139", "price": 100}, {"address": "Декабристов улица, 41", "zone": "1139", "price": 200}, {"address": "Почтамтская улица, 21", "zone": "1140", "price": 180}, {"address": "Почтамтская улица, 12", "zone": "1140", "price": 120}, {"address": "Почтамтская улица, 24", "zone": "1140", "price": 320}, {"address": "Почтамтская улица, 14", "zone": "1140", "price": 180}, {"address": "Английский проспект, 36", "zone": "1141", "price": 240}, {"address": "Английский проспект, 24", "zone": "1141", "price": 120}, {"address": "Английский проспект, 48", "zone": "1141", "price": 280}, {"address": "Английский проспект, 7", "zone": "1141", "price": 120}, {"address": "Лермонтовский проспект, 73", "zone": "1142", "price": 320}, {"address": "Лермонтовский проспект, 18", "zone": "1142", "price": 320}, {"address": "Лермонтовский проспект, 3", "zone": "1142", "price": 240}, {"address": "Лермонтовский проспект, 14", "zone": "1142", "price": 180}, {"address": "Адмиралтейский проспект, 73", "zone": "1143", "price": 280}, {"address": "Адмиралтейский проспект, 5", "zone": "1143", "price": 120}, {"address": "Адмиралтейский проспект, 9", "zone": "1143", "price": 120}, {"address": "Адмиралтейский проспект, 31", "zone": "1143", "price": 120}, {"address": "Каменноостровский проспект, 73", "zone": "1144", "price": 150}, {"address": "Каменноостровский проспект, 18", "zone": "1144", "price": 280}, {"address": "Профессора Попова улица, 28", "zone": "1145", "price": 220}, {"address": "Профессора Попова улица, 36", "zone": "1145", "price": 120}, {"address": "Профессора Попова улица, 62", "zone": "1145", "price": 320}, {"address": "Профессора Попова улица, 5", "zone": "1145", "price": 220}, {"address": "Льва Толстого улица, 21", "zone": "1146", "price": 120}, {"address": "Льва Толстого улица, 12", "zone": "1146", "price": 220}, {"address": "Льва Толстого улица, 48", "zone": "1146", "price": 100}, {"address": "Льва Толстого улица, 55", "zone": "1146", "price": 320}, {"address": "Большая Пушкарская улица, 48", "zone": "1147", "price": 320}, {"address": "Большая Пушкарская улица, 28", "zone": "1147", "price": 240}, {"address": "Большая Пушкарская улица, 1", "zone": "1147", "price": 180}, {"address": "Большая Пушкарская улица, 3", "zone": "1147", "price": 180}, {"address": "Малая Пушкарская улица, 73", "zone": "1148", "price": 200}, {"address": "Малая Пушкарская улица, 7", "zone": "1148", "price": 240}, {"address": "Малая Пушкарская улица, 31", "zone": "1148", "price": 100}, {"address": "Малая Пушкарская улица, 12", "zone": "1148", "price": 150}, {"address": "Савушкина улица, 5", "zone": "1149", "price": 180}, {"address": "Савушкина улица, 41", "zone": "1149", "price": 320}, {"address": "Савушкина улица, 28", "zone": "1149", "price": 240}, {"address": "Савушкина улица, 55", "zone": "1149", "price": 150}, {"address": "Приморский проспект, 73", "zone": "1150", "price": 180}, {"address": "Приморский проспект, 88", "zone": "1150", "price": 200}, {"address": "Приморский проспект, 41", "zone": "1150", "price": 180}, {"address": "Приморский проспект, 24", "zone": "1150", "price": 150}, {"address": "Коломяжский проспект, 7", "zone": "1151", "price": 180}, {"address": "Коломяжский проспект, 21", "zone": "1151", "price": 150}, {"address": "Коломяжский проспект, 18", "zone": "1151", "price": 180}, {"address": "Коломяжский проспект, 3", "zone": "1151", "price": 240}, {"address": "Испытателей проспект, 21", "zone": "1152", "price": 100}, {"address": "Испытателей проспект, 7", "zone": "1152", "price": 180}, {"address": "Испытателей проспект, 18", "zone": "1152", "price": 200}, {"address": "Испытателей проспект, 62", "zone": "1152", "price": 100}, {"address": "Комендантский проспект, 21", "zone": "1153", "price": 220}, {"address": "Комендантский проспект, 73", "zone": "1153", "price": 150}, {"address": "Комендантский проспект, 18", "zone": "1153", "price": 180}, {"address": "Комендантский проспект, 62", "zone": "1153", "price": 100}, {"address": "Богатырский проспект, 21", "zone": "1154", "price": 320}, {"address": "Богатырский проспект, 12", "zone": "1154", "price": 200}, {"address": "Богатырский проспект, 1", "zone": "1154", "price": 280}, {"address": "Богатырский проспект, 41", "zone": "1154", "price": 280}, {"address": "Лесной проспект, 18", "zone": "1155", "price": 280}, {"address": "Лесной проспект, 3", "zone": "1155", "price": 180}, {"address": "Лесной проспект, 55", "zone": "1155", "price": 200}, {"address": "Лесной проспект, 9", "zone": "1155", "price": 180}, {"address": "Науки проспект, 62", "zone": "1156", "price": 240}, {"address": "Науки проспект, 24", "zone": "1156", "price": 100}, {"address": "Науки проспект, 7", "zone": "1156", "price": 280}, {"address": "Науки проспект, 55", "zone": "1156", "price": 320}, {"address": "Гражданский проспект, 28", "zone": "1157", "price": 320}, {"address": "Гражданский проспект, 41", "zone": "1157", "price": 220}, {"address": "Гражданский проспект, 88", "zone": "1157", "price": 320}, {"address": "Гражданский проспект, 24", "zone": "1157", "price": 120}, {"address": "Просвещения проспект, 1", "zone": "1158", "price": 150}, {"address": "Просвещения проспект, 28", "zone": "1158", "price": 180}, {"address": "Просвещения проспект, 5", "zone": "1158", "price": 280}, {"address": "Просвещения проспект, 18", "zone": "1158", "price": 200}, {"address": "Энгельса проспект, 48", "zone": "1159", "price": 100}, {"address": "Энгельса проспект, 55", "zone": "1159", "price": 240}, {"address": "Энгельса проспект, 36", "zone": "1159", "price": 180}, {"address": "Энгельса проспект, 62", "zone": "1159", "price": 120}, {"address": "Московский проспект, 24", "zone": "1160", "price": 320}, {"address": "Московский проспект, 5", "zone": "1160", "price": 280}, {"address": "Московский проспект, 62", "zone": "1160", "price": 240}, {"address": "Московский проспект, 14", "zone": "1160", "price": 280}, {"address": "Варшавская улица, 28", "zone": "1161", "price": 200}, {"address": "Варшавская улица, 31", "zone": "1161", "price": 240}, {"address": "Варшавская улица, 36", "zone": "1161", "price": 200}, {"address": "Варшавская улица, 55", "zone": "1161", "price": 220}, {"address": "Типанова улица, 12", "zone": "1162", "price": 120}, {"address": "Типанова улица, 1", "zone": "1162", "price": 280}, {"address": "Типанова улица, 9", "zone": "1162", "price": 280}, {"address": "Типанова улица, 24", "zone": "1162", "price": 100}, {"address": "Фрунзе улица, 18", "zone": "1163", "price": 150}, {"address": "Фрунзе улица, 55", "zone": "1163", "price": 240}, {"address": "Фрунзе улица, 1", "zone": "1163", "price": 150}, {"address": "Фрунзе улица, 3", "zone": "1163", "price": 180}, {"address": "Победы улица, 12", "zone": "1164", "price": 200}, {"address": "Победы улица, 36", "zone": "1164", "price": 150}, {"address": "Победы улица, 3", "zone": "1164", "price": 100}, {"address": "Победы улица, 14", "zone": "1164", "price": 220}, {"address": "Космонавтов проспект, 28", "zone": "1165", "price": 100}, {"address": "Космонавтов проспект, 5", "zone": "1165", "price": 120}, {"address": "Космонавтов проспект, 62", "zone": "1165", "price": 120}, {"address": "Космонавтов проспект, 14", "zone": "1165", "price": 320}, {"address": "Юрия Гагарина проспект, 1", "zone": "1166", "price": 100}, {"address": "Юрия Гагарина проспект, 18", "zone": "1166", "price": 220}, {"address": "Юрия Гагарина проспект, 41", "zone": "1166", "price": 220}, {"address": "Юрия Гагарина проспект, 9", "zone": "1166", "price": 240}, {"address": "Дунайский проспект, 41", "zone": "1167", "price": 100}, {"address": "Дунайский проспект, 1", "zone": "1167", "price": 100}, {"address": "Дунайский проспект, 55", "zone": "1167", "price": 120}, {"address": "Дунайский проспект, 73", "zone": "1167", "price": 240}, {"address": "Будапештская улица, 14", "zone": "1168", "price": 200}, {"address": "Будапештская улица, 1", "zone": "1168", "price": 220}, {"address": "Будапештская улица, 9", "zone": "1168", "price": 100}, {"address": "Будапештская улица, 7", "zone": "1168", "price": 100}, {"address": "Бухарестская улица, 73", "zone": "1169", "price": 150}, {"address": "Бухарестская улица, 14", "zone": "1169", "price": 180}, {"address": "Бухарестская улица, 48", "zone": "1169", "price": 200}, {"address": "Бухарестская улица, 28", "zone": "1169", "price": 200}, {"address": "Софийская улица, 55", "zone": "1170", "price": 180}, {"address": "Софийская улица, 41", "zone": "1170", "price": 320}, {"address": "Софийская улица, 14", "zone": "1170", "price": 150}, {"address": "Софийская улица, 88", "zone": "1170", "price": 280}, {"address": "Славы проспект, 18", "zone": "1171", "price": 100}, {"address": "Славы проспект, 21", "zone": "1171", "price": 120}, {"address": "Славы проспект, 55", "zone": "1171", "price": 240}, {"address": "Славы проспект, 12", "zone": "1171", "price": 220}];
+let query = "";
+let current = null;
+let currentHours = 1;
+let caps = false;
+let layout = "ru";
+let isStarted = false;
+let tapCount = 0, tapTimer = null;
+
+const ruRows = [["й","ц","у","к","е","н","г","ш","щ","з","х"],["ф","ы","в","а","п","р","о","л","д","ж","э"],["я","ч","с","м","и","т","ь","б","ю"]];
+const enRows = [["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l"],["z","x","c","v","b","n","m"]];
+const numRows = [["1","2","3","4","5","6","7","8","9","0"],["#","@","-","_","/",":",".",","],["₽","(",")","?","!","+","="]];
+
+function startApp(){
+  isStarted = true;
+  document.getElementById("launch").style.display = "none";
+  const root = document.documentElement;
+  if(root.requestFullscreen) root.requestFullscreen().catch(()=>{});
+  else if(root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+}
+
+document.addEventListener("click", e => {
+  if(!isStarted) return;
+  if(e.target.closest("button,.card,.keyboard,.fake-input,.segment")) return;
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(()=>tapCount=0, 900);
+  if(tapCount>=3){
+    tapCount=0;
+    document.getElementById("launch").style.display = "flex";
+    hideKeyboard();
+    resetApp();
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  }
+}, true);
+
+function renderKeyboard(){
+  const rows = layout === "num" ? numRows : (layout === "en" ? enRows : ruRows);
+  let html = "";
+  rows.forEach((row, idx)=>{
+    html += '<div class="krow">';
+    if(idx === 2 && layout !== "num") html += `<button class="key small ${caps?'active':''}" onclick="toggleCaps()">⇧</button>`;
+    row.forEach(k=>{
+      const label = caps && layout !== "num" ? k.toUpperCase() : k;
+      html += `<button class="key" onclick="pressKey('${k}')">${label}</button>`;
+    });
+    if(idx === 2) html += `<button class="key delete" onclick="backspace()">⌫</button>`;
+    html += '</div>';
+  });
+  html += `<div class="krow">
+    <button class="key small wide" onclick="switchNums()">${layout==='num'?'ABC':'123'}</button>
+    <button class="key small" onclick="toggleLang()">${layout==='en'?'ru':'en'}</button>
+    <button class="key space" onclick="pressKey(' ')">пробел</button>
+    <button class="key action wide" onclick="hideKeyboard()">ввод</button>
+  </div>`;
+  document.getElementById("keys").innerHTML = html;
+}
+function focusFakeInput(){
+  document.getElementById("keyboard").classList.add("show");
+  document.body.classList.add("keyboard-open");
+  renderKeyboard();
+  updateInput();
+  searchAddress();
+}
+function hideKeyboard(){
+  document.getElementById("keyboard").classList.remove("show");
+  document.body.classList.remove("keyboard-open");
+}
+function pressKey(k){
+  if(caps && layout !== "num") k = k.toUpperCase();
+  query += k;
+  updateInput();
+  searchAddress();
+}
+function backspace(){
+  query = query.slice(0,-1);
+  updateInput();
+  searchAddress();
+}
+function toggleCaps(){ caps = !caps; renderKeyboard(); }
+function toggleLang(){ layout = layout === "en" ? "ru" : "en"; caps = false; renderKeyboard(); }
+function switchNums(){ layout = layout === "num" ? "ru" : "num"; caps = false; renderKeyboard(); }
+function insertSuggestion(text){
+  query = query ? (query.trim() + " " + text) : text;
+  updateInput();
+  searchAddress();
+}
+function updateInput(){
+  const el = document.getElementById("fakeInput");
+  const clear = document.getElementById("clearBtn");
+  if(query){
+    el.classList.remove("empty");
+    el.innerHTML = escapeHtml(query) + '<span class="cursor"></span>';
+    clear.style.display = "block";
+  } else {
+    el.classList.add("empty");
+    el.textContent = "Например: Невский, 28";
+    clear.style.display = "none";
+  }
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+function normalize(s){ return String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[.,]/g," ").replace(/\s+/g," ").trim(); }
+function scoreItem(item,q){
+  const a=normalize(item.address), z=normalize(item.zone);
+  if(a===q) return 1000;
+  if(a.startsWith(q)) return 800;
+  if(a.includes(q)) return 600;
+  let score=0;
+  q.split(" ").filter(Boolean).forEach(p=>{ if(a.startsWith(p)) score+=180; else if(a.includes(p)) score+=120; else if(z.includes(p)) score+=80; });
+  return score;
+}
+function searchAddress(){
+  const q = normalize(query);
+  const list = document.getElementById("addressList");
+  const hint = document.getElementById("emptyHint");
+  const info = document.getElementById("resultsInfo");
+  if(!q){
+    list.style.display = "none"; info.style.display = "none"; hint.style.display = "flex"; list.innerHTML = ""; return;
+  }
+  const results = PARKING_DATA.map((item,index)=>({...item,index,score:scoreItem(item,q)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score || a.address.localeCompare(b.address,"ru")).slice(0,40);
+  hint.style.display = results.length ? "none" : "flex";
+  list.style.display = results.length ? "block" : "none";
+  info.style.display = "block";
+  info.textContent = results.length ? `Найдено вариантов: ${results.length}` : "Варианты не найдены";
+  list.innerHTML = results.map(item=>`<div class="card" onclick="selectParking(${item.index})"><div class="address">${item.address}</div><div class="zone"><span>Зона ${item.zone}</span><span>${item.price} ₽/час</span></div><div class="pill">Выбрать парковку</div></div>`).join("");
+}
+function clearSearch(){ query=""; updateInput(); searchAddress(); }
+function showScreen(n){ hideKeyboard(); document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); document.getElementById("screen"+n).classList.add("active"); }
+function selectParking(index){ current=PARKING_DATA[index]; currentHours=1; document.getElementById("payAddress").textContent=current.address; document.getElementById("payZone").textContent=current.zone; document.querySelectorAll(".segment button").forEach((b,i)=>b.classList.toggle("selected",i===0)); updatePrice(); showScreen(2); }
+function setHours(h,btn){ currentHours=h; document.querySelectorAll(".segment button").forEach(b=>b.classList.remove("selected")); btn.classList.add("selected"); document.getElementById("payTime").textContent=h+" "+declension(h,["час","часа","часов"]); updatePrice(); }
+function declension(n,f){ if(n%10===1&&n%100!==11)return f[0]; if([2,3,4].includes(n%10)&&![12,13,14].includes(n%100))return f[1]; return f[2]; }
+function updatePrice(){ if(current) document.getElementById("payPrice").textContent=(current.price*currentHours)+" ₽"; }
+function payParking(){
+  if(!current)return;
+  const end=new Date(Date.now()+currentHours*3600000).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("successTime").textContent="Действует до "+end;
+  document.getElementById("successAddress").textContent=current.address;
+  document.getElementById("successZone").textContent=current.zone;
+  document.getElementById("successPeriod").textContent=currentHours+" "+declension(currentHours,["час","часа","часов"]);
+  document.getElementById("successPrice").textContent=(current.price*currentHours)+" ₽";
+  showScreen(3);
+}
+function resetApp(){ query=""; updateInput(); searchAddress(); showScreen(1); }
+renderKeyboard();
+</script>
+</body>
+</html>
